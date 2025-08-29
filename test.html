@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Test SWOptionIf.exe via CGI</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f0f0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input, button, select {
+      padding: 8px;
+      margin: 5px;
+    }
+    button {
+      background: #007cba;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    button:hover {
+      background: #005a87;
+    }
+    pre {
+      background: #eee;
+      padding: 10px;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+    iframe {
+      width: 100%;
+      height: 200px;
+      border: 1px solid #ccc;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🔧 Teste SWOptionIf.exe via CGI</h2>
+    <p><strong>CGI URL:</strong> <code>/uscgi-bin/SWOptions/SWInterface.cgi</code></p>
+
+    <h3>🔧 Ações</h3>
+
+    <!-- Botão: Mostrar Tela Principal -->
+    <button onclick="loadMain()">Mostrar Tudo (Main)</button>
+
+    <!-- Adicionar Chave -->
+    <div>
+      <h3>➕ Adicionar Chave</h3>
+      <input type="text" id="keystring" placeholder="Digite a chave (sem espaços)" size="50" />
+      <button onclick="addKey()">Adicionar Chave</button>
+    </div>
+
+    <!-- Remover Chave -->
+    <div>
+      <h3>🗑️ Remover Chave (por índice)</h3>
+      <input type="number" id="keyid-del" placeholder="Índice (0, 1, 2...)" min="0" />
+      <button onclick="deleteKey()">Remover Chave</button>
+    </div>
+
+    <!-- Ver Detalhes -->
+    <div>
+      <h3>📄 Detalhes da Chave</h3>
+      <input type="number" id="keyid-details" placeholder="Índice (0, 1, 2...)" min="0" />
+      <button onclick="detailsKey()">Ver Detalhes</button>
+    </div>
+
+    <!-- Resultado -->
+    <h3>📋 Resultado</h3>
+    <iframe name="results" id="resultFrame" title="Resultado"></iframe>
+
+    <pre id="debug">Aguardando resposta...</pre>
+  </div>
+
+  <script>
+    // Função para carregar a tela principal
+    function loadMain() {
+      const url = "/uscgi-bin/SWOptions/SWInterface.cgi";
+      document.getElementById('debug').textContent = "Carregando: " + url;
+      window.results.location = url;
+    }
+
+    // Adicionar chave
+    function addKey() {
+      const keystring = document.getElementById('keystring').value.trim();
+      if (!keystring) {
+        alert("Digite uma chave!");
+        return;
+      }
+      if (keystring.includes(' ')) {
+        alert("A chave não pode conter espaços!");
+        return;
+      }
+      const url = `/uscgi-bin/SWOptions/SWInterface.cgi?t1=add&keystring=${encodeURIComponent(keystring)}`;
+      document.getElementById('debug').textContent = "Enviando: " + url;
+      window.results.location = url;
+    }
+
+    // Remover chave
+    function deleteKey() {
+      const keyid = document.getElementById('keyid-del').value;
+      if (keyid === '') {
+        alert("Digite um índice válido!");
+        return;
+      }
+      const url = `/uscgi-bin/SWOptions/SWInterface.cgi?t1=del&keyid=${keyid}`;
+      document.getElementById('debug').textContent = "Removendo chave " + keyid;
+      window.results.location = url;
+      setTimeout(() => location.reload(), 1000); // recarrega após remoção
+    }
+
+    // Ver detalhes
+    function detailsKey() {
+      const keyid = document.getElementById('keyid-details').value;
+      if (keyid === '') {
+        alert("Digite um índice válido!");
+        return;
+      }
+      const url = `/uscgi-bin/SWOptions/SWInterface.cgi?t1=details&keyid=${keyid}`;
+      document.getElementById('debug').textContent = "Detalhes da chave " + keyid;
+      window.results.location = url;
+    }
+
+    // Carrega a tela principal ao iniciar
+    window.onload = loadMain;
+  </script>
+</body>
+</html>
